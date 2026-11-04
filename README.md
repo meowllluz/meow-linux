@@ -1,12 +1,11 @@
 # Meow Linux
 
 A small distribution based on **Void Linux**: runit instead of systemd, systemd-boot
-as the bootloader, TTY only — and its own package manager
-[meow](https://github.com/meowllluz/meowpm), written in Go.
+as the bootloader, no graphical environment out of the box — and its own package
+manager [meow](https://github.com/meowllluz/meowpm), written in Go.
 
-The idea is a system you can read and understand completely: no desktop
-environment, no layers on top, packages come from the official Void repositories
-(the same binary `.xbps` packages), and meow manages them.
+Packages come from the official Void repositories (the same binary `.xbps`
+packages), and meow manages them. This is a personal project, not a product.
 
 Русская версия: [README-ru.md](README-ru.md)
 
@@ -19,7 +18,7 @@ environment, no layers on top, packages come from the official Void repositories
 | Bootloader | systemd-boot (UEFI), `/boot/loader/entries/meow.conf` |
 | Package manager | meow (replaces xbps; database in `/var/db/meow`) |
 | Privileges | doas (`permit persist :wheel`), `/usr/bin/sudo` is a symlink to doas |
-| Environment | TTY, no graphical shell |
+| Environment | no graphical environment out of the box |
 | Repositories | official Void: `repo-default.voidlinux.org/current` (+ nonfree) |
 | Branding | `os-release`, `issue`, fastfetch logo, `pm.conf` — from overlays |
 
@@ -125,6 +124,15 @@ keeps upgrading the same packages from the same repositories.
 
 The project is young: it builds and works, but has not been tried on much hardware.
 
+## About the project
+
+A personal project by one person, with an AI agent writing most of the code from a
+text description of the intended behaviour. It is made first of all for its author's
+own needs and is published as is — in case it is useful to someone else, or in case
+it gets finished some day. Issues are welcome.
+
+Everything published here is marked `*by AI agent`.
+
 ## Project repositories
 
 | Repository | Contents |
@@ -136,3 +144,5 @@ The project is young: it builds and works, but has not been tried on much hardwa
 ## License
 
 GNU GPL v2 — see [LICENSE](LICENSE).
+
+*by AI agent
