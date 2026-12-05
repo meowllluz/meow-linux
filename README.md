@@ -1,148 +1,137 @@
 # Meow Linux
 
-A small distribution based on **Void Linux**: runit instead of systemd, systemd-boot
-as the bootloader, no graphical environment out of the box — and its own package
-manager [meow](https://github.com/meowllluz/meowpm), written in Go.
+Small distro on top of **Void Linux**: runit instead of systemd, systemd-boot, no
+desktop out of the box, and its own package manager
+[meow](https://github.com/meowllluz/meowpm) written in Go.
 
-Packages come from the official Void repositories (the same binary `.xbps`
-packages), and meow manages them. This is a personal project, not a product.
+Packages come from the official Void repos (the same `.xbps` binaries); meow is what
+installs them. Personal project, not a product.
 
-Русская версия: [README-ru.md](README-ru.md)
+Russian: [README-ru.md](README-ru.md)
 
 ## What's inside
 
-| Component | Choice |
+| Part | Choice |
 |---|---|
 | Base | Void Linux (glibc, x86_64) |
-| init | runit, services in `/etc/sv` → `/var/service` |
+| init | runit, `/etc/sv` → `/var/service` |
 | Bootloader | systemd-boot (UEFI), `/boot/loader/entries/meow.conf` |
-| Package manager | meow (replaces xbps; database in `/var/db/meow`) |
+| Package manager | meow, replaces xbps, DB in `/var/db/meow` |
 | Privileges | doas (`permit persist :wheel`), `/usr/bin/sudo` is a symlink to doas |
-| Environment | no graphical environment out of the box |
-| Repositories | official Void: `repo-default.voidlinux.org/current` (+ nonfree) |
-| Branding | `os-release`, `issue`, fastfetch logo, `pm.conf` — from overlays |
+| Desktop | none |
+| Repos | `repo-default.voidlinux.org/current` (+ nonfree) |
+| Branding | `os-release`, `issue`, fastfetch logo, `pm.conf` from the overlays |
 
-The package manager config `/etc/meow/pm.conf` keeps `IGNORE_PACKAGES=base-files`
-so that upgrading `base-files` never overwrites the distribution branding.
+`/etc/meow/pm.conf` keeps `IGNORE_PACKAGES=base-files`, so a `base-files` upgrade
+never eats the branding.
 
 ## Requirements
 
-- x86_64, UEFI (booting through systemd-boot; BIOS/Legacy is not supported);
-- the ISO is about 2.4 GiB and is unpacked onto the disk in full — leave room for
-  packages when partitioning;
-- to build the ISO on a host: `xorriso`, `mtools`, `dosfstools`, `squashfs-tools`,
-  `dracut`, `zstd`.
+- x86_64, UEFI. BIOS/Legacy won't boot;
+- the ISO is ~2.4 GiB and gets unpacked onto the disk in full — plan the root
+  partition with room for packages;
+- to build the ISO: `xorriso`, `mtools`, `dosfstools`, `squashfs-tools`, `dracut`,
+  `zstd`.
 
 ## Download
 
-The ISO lives in the releases: **[latest release](https://github.com/meowllluz/meow-linux/releases/latest)**
+ISO lives in the releases: **[latest release](https://github.com/meowllluz/meow-linux/releases/latest)**
 
-GitHub does not accept files larger than 2 GiB, so the ISO is published in two
-parts — concatenate them after downloading and verify the checksum:
+GitHub refuses files over 2 GiB, so the ISO is split — join and verify:
 
 ```sh
 cat meow-live.iso.part-* > meow-live.iso
 sha256sum -c SHA256SUMS
 ```
 
-Writing to a USB stick (the stick will be fully overwritten):
+Writing to a stick (the stick gets overwritten completely):
 
 ```sh
 sudo dd if=meow-live.iso of=/dev/sdX bs=4M status=progress conv=fsync
 ```
 
-## Installation
+## Install
 
-1. Boot from the stick in UEFI mode. The kernel boots with
-   `root=live:LABEL=MEOW_LIVE`; the root is squashfs plus an overlayfs in tmpfs.
-2. Log in to the live system: `root`, password `meow`.
-3. Networking comes up by itself (dhcpcd); Wi-Fi via `iwctl` or the
-   `wifi-connect` script (iwd and dbus are already running).
-4. Run the installer: `meow-install`.
-   - `cfdisk` — manual partitioning (an EFI partition and a root partition);
-   - optionally LUKS on the root partition (`/dev/mapper/cryptroot`);
+1. Boot the stick in UEFI mode. Kernel cmdline is `root=live:LABEL=MEOW_LIVE`; root is
+   squashfs + overlayfs in tmpfs.
+2. Log in: `root`, password `meow`.
+3. Network comes up on its own (dhcpcd); Wi-Fi via `iwctl` or the `wifi-connect`
+   script (iwd and dbus are already running).
+4. Run `meow-install`:
+   - `cfdisk` for manual partitioning (EFI + root are enough);
+   - optional LUKS on root (`/dev/mapper/cryptroot`);
    - `mkfs`, mount, unpack `rootfs.tar.zst`;
-   - inside the chroot: `meow install linux dracut systemd-boot`, hostname, root
-     password, a wheel user, the `doas` or `sudo` choice, an fstab built from
-     UUIDs, `dracut` (with `--add crypt` when LUKS was used), `bootctl install`
-     plus a boot entry.
-5. Reboot — the system boots from the disk; then `doas meow sync`,
-   `doas meow upgrade`.
+   - in the chroot: `meow install linux dracut systemd-boot`, hostname, root
+     password, a wheel user, doas-or-sudo, fstab by UUID, `dracut` (`--add crypt`
+     with LUKS), `bootctl install` + boot entry.
+5. Reboot, then `doas meow sync` and `doas meow upgrade`.
 
-## After installation
+## After install
 
 ```sh
-doas meow sync              # refresh the repository index
-meow search neovim          # search the index
-doas meow install neovim    # install with dependencies
-doas meow upgrade -n        # see what would be upgraded
+doas meow sync              # refresh the repo index
+meow search neovim          # search
+doas meow install neovim    # install with deps
+doas meow upgrade -n        # what would be upgraded
+doas meow autorun           # run queued hooks (ldconfig, dracut, caches)
 doas meow enable dbus       # enable a runit service
 ```
 
-Details about `meow` are in its repository: commands, the transaction journal and
-`meow repair`, `.meow-new`/`etc-update` for configs, `IGNORE_PACKAGES`.
+`meow` details live in its repo: commands, journal and `repair`, `.meow-new` and
+`etc-update`, `IGNORE_PACKAGES`, `autorun`.
 
-## Building from source
+## Build from source
 
-The system is built in two steps: the install rootfs first, then the live ISO on
-top of it.
+Two steps: install rootfs first, live ISO on top.
 
 ```sh
 git clone https://github.com/meowllluz/meowpm.git
 cd meowpm
 
 # 1. rootfs: fresh Void rootfs -> bootstrap -> meow instead of xbps -> branding overlays
-sudo ./scripts/build-rootfs.sh            # produces .build-rootfs/ and rootfs.tar.zst
+sudo ./scripts/build-rootfs.sh     # -> .build-rootfs/, rootfs.tar.zst
 
 # 2. live ISO: rootfs + live parts (dracut initramfs, installer) -> squashfs -> ISO
-sudo ./live/build-iso.sh                  # produces meow-live.iso
+sudo ./live/build-iso.sh           # -> meow-live.iso
 ```
 
-The scripts take `rootfs.tar.zst` from their own directory and `OVERLAYS` from a
-sibling directory; paths can be overridden with environment variables (`ROOT`,
-`X2M_DIR`, `OVERLAYS_DIR`).
+Scripts take `rootfs.tar.zst` from their own dir and `OVERLAYS` from a sibling dir;
+override with `ROOT`, `X2M_DIR`, `OVERLAYS_DIR`.
 
-How the live image works: squashfs at `/LiveOS/squashfs.img`, overlayfs, the
-initramfs is generated by `dracut -N --add dmsquash-live` (the same mechanism
-void-mklive uses), the EFI image is assembled with `xorriso`, volume label
-`MEOW_LIVE`.
+Live mechanics: squashfs at `/LiveOS/squashfs.img`, overlayfs, initramfs from
+`dracut -N --add dmsquash-live` (same as void-mklive), EFI image via `xorriso`,
+volume label `MEOW_LIVE`.
 
 ## Migrating an existing Void
 
-If Void is already installed and you would rather not reinstall, the package
-database can be converted by [xbps2meow](https://github.com/meowllluz/xbps2meow):
-it turns `/var/db/xbps` into meow's format, after which xbps is removed and meow
-keeps upgrading the same packages from the same repositories.
+No need to reinstall: [xbps2meow](https://github.com/meowllluz/xbps2meow) converts
+`/var/db/xbps` into meow's format, then xbps goes away and meow keeps upgrading the
+same packages from the same repos.
 
 ## Status
 
-- [x] the live ISO builds and boots (real hardware, UEFI)
+- [x] live ISO builds and boots (real hardware, UEFI)
 - [x] network and DNS in the live system (dhcpcd, iwd, dbus, seatd)
-- [x] `meow-install` starts; partitioning/LUKS/unpacking work
-- [ ] installation to disk verified end-to-end in a VM
-- [ ] own dotfiles — a separate repository, later
+- [x] `meow-install` runs: partitioning, LUKS, unpacking work
+- [ ] install to disk verified end to end in a VM
+- [ ] own dotfiles — separate repo, later
 
-The project is young: it builds and works, but has not been tried on much hardware.
+Young project: it builds and works, but hasn't seen much hardware.
 
-## About the project
+## Repos
 
-A personal project by one person, with an AI agent writing most of the code from a
-text description of the intended behaviour. It is made first of all for its author's
-own needs and is published as is — in case it is useful to someone else, or in case
-it gets finished some day. Issues are welcome.
-
-Everything published here is marked `*by AI agent`.
-
-## Project repositories
-
-| Repository | Contents |
+| Repo | What |
 |---|---|
-| [meowpm](https://github.com/meowllluz/meowpm) | the meow package manager, rootfs and live ISO build scripts |
-| [xbps2meow](https://github.com/meowllluz/xbps2meow) | xbps → meow database migration |
-| this repository | only the description of the distribution and ISO releases |
+| [meowpm](https://github.com/meowllluz/meowpm) | the meow package manager, rootfs and ISO build scripts |
+| [xbps2meow](https://github.com/meowllluz/xbps2meow) | xbps → meow DB migration |
+| [meow-dotfiles](https://github.com/meowllluz/meow-dotfiles) | dotfiles for the distro |
+| this one | description and ISO releases |
 
-## License
+## About
 
-GNU GPL v2 — see [LICENSE](LICENSE).
+One person's project. Most code is written by an AI agent from a text description of
+the intended behaviour. Published as is; issues welcome.
 
 *by AI agent
+
+GNU GPL v2 — [LICENSE](LICENSE).
