@@ -9,6 +9,8 @@
 
 English: [README.md](README.md)
 
+Сайт: [meowllluz.github.io](https://meowllluz.github.io/)
+
 ## Что внутри
 
 | Часть | Решение |

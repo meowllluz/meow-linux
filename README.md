@@ -9,6 +9,8 @@ installs them. Personal project, not a product.
 
 Russian: [README-ru.md](README-ru.md)
 
+Website: [meowllluz.github.io](https://meowllluz.github.io/)
+
 ## What's inside
 
 | Part | Choice |
