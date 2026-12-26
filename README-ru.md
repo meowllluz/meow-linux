@@ -133,7 +133,7 @@ sudo ./live/build-iso.sh           # -> meow-live.iso
 |---|---|
 | [meowpm](https://github.com/meowllluz/meowpm) | пакетный менеджер meow, скрипты сборки rootfs и live ISO |
 | [xbps2meow](https://github.com/meowllluz/xbps2meow) | перенос базы xbps → meow |
-| [meow-dotfiles](https://github.com/meowllluz/meow-dotfiles) | дотфайлы дистрибутива |
+| [meow-lazer](https://github.com/meowllluz/meow-lazer) | шелл рабочего стола (meow!Lazer, Quickshell) |
 | этот | описание и релизы с ISO |
 
 ## О проекте

@@ -126,7 +126,7 @@ Young project: it builds and works, but hasn't seen much hardware.
 |---|---|
 | [meowpm](https://github.com/meowllluz/meowpm) | the meow package manager, rootfs and ISO build scripts |
 | [xbps2meow](https://github.com/meowllluz/xbps2meow) | xbps → meow DB migration |
-| [meow-dotfiles](https://github.com/meowllluz/meow-dotfiles) | dotfiles for the distro |
+| [meow-lazer](https://github.com/meowllluz/meow-lazer) | the desktop shell (meow!Lazer, Quickshell) |
 | this one | description and ISO releases |
 
 ## About
